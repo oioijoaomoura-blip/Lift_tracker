@@ -1,0 +1,8 @@
+{
+  "name": "5-Day Hypertrophy & Big Three Tracker",
+  "short_name": "Big 3 Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b"
+}

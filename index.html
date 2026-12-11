@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>5-Day Hypertrophy & Big Three Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Big 3 Tracker" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b; /* zinc-950 */
+      color: #f4f4f5; /* zinc-100 */
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    /* Hide scrollbars on horizontal day selector while preserving touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Clean numeric inputs on mobile */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-zinc-950 font-extrabold shadow-lg shadow-amber-500/20 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M6 3v18"/><path d="M18 3v18"/><path d="M2 8v8"/><path d="M22 8v8"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-zinc-100 truncate">Big Three & Hypertrophy</h1>
+          <p class="text-[11px] text-zinc-400 font-medium">5-Day Personal Logbook</p>
+        </div>
+      </div>
+
+      <!-- Primary View Switcher & Backup Button -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="bg-zinc-900 p-1 rounded-xl border border-zinc-800 flex items-center">
+          <button id="nav-train-btn" onclick="switchView('train')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-zinc-950 shadow-sm">
+            Train
+          </button>
+          <button id="nav-progress-btn" onclick="switchView('progress')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-zinc-100">
+            Progress
+          </button>
+        </div>
+        <button onclick="openBackupModal()" title="Backup & Restore Data" aria-label="Backup & Restore Data" class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-amber-400 hover:border-zinc-700 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-3 sm:px-4 pt-3 pb-32">
+
+    <!-- ==================== TRAIN VIEW ==================== -->
+    <section id="view-train" class="space-y-4">
+      <!-- Day Selector Strip (Mon - Fri + Weekend) -->
+      <div id="day-selector" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Training Days">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Day Overview Banner -->
+      <div id="day-header-card" class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-3 shadow-md">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Exercise List Container -->
+      <div id="exercise-list" class="space-y-3.5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Recovery Note & Save Action -->
+      <div id="day-footer-actions" class="space-y-3 pt-1">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== PROGRESS & HISTORY VIEW ==================== -->
+    <section id="view-progress" class="hidden space-y-4">
+      <!-- Exercise Selector & PR Summary -->
+      <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="progress-exercise-select" class="text-xs font-bold uppercase tracking-wider text-zinc-400">Select Exercise to Track</label>
+          <select id="progress-exercise-select" onchange="renderProgressChart()" class="w-full rounded-xl bg-zinc-950 border border-zinc-700 px-3.5 py-3 text-sm font-semibold text-zinc-100 focus:outline-none focus:border-amber-500">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <!-- PR & Current Working Weight KPI Cards -->
+        <div id="pr-stats-grid" class="grid grid-cols-3 gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- SVG Trend Chart -->
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800/90 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-zinc-300">Progression Trend</span>
+            <div class="flex items-center gap-3 text-[11px] font-medium">
+              <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>Top Weight</span>
+              <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>Est. 1RM</span>
+            </div>
+          </div>
+          <div id="progress-chart-container" class="w-full h-44 flex items-center justify-center">
+            <!-- SVG Chart rendered here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Workout History Log -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-extrabold text-zinc-200">Completed Sessions</h2>
+          <span id="history-count-badge" class="text-xs font-semibold text-zinc-400">0 sessions</span>
+        </div>
+        <div id="history-list" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Rest Timer Bar -->
+  <div id="rest-timer-bar" class="fixed bottom-0 inset-x-0 z-30 bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800 px-3 py-2.5 shadow-2xl">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <!-- Timer Display -->
+      <div class="flex items-center gap-2.5">
+        <div id="timer-status-dot" class="w-2.5 h-2.5 rounded-full bg-zinc-600 transition-colors"></div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 leading-none">Rest Timer</div>
+          <div id="timer-display" class="text-xl font-extrabold tabular-nums text-zinc-100 leading-tight">00:00</div>
+        </div>
+      </div>
+
+      <!-- Quick Preset & Controls -->
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button onclick="startRestTimer(60)" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-xs font-bold text-zinc-200 transition-all">60s</button>
+        <button onclick="startRestTimer(90)" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-xs font-bold text-zinc-200 transition-all">90s</button>
+        <button onclick="startRestTimer(150)" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-xs font-bold text-amber-400 transition-all">2m30</button>
+        <button onclick="startRestTimer(180)" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-xs font-bold text-amber-400 transition-all">3m</button>
+        <button id="timer-stop-btn" onclick="stopRestTimer()" class="hidden px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 active:scale-95 text-xs font-bold transition-all">Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[92%] max-w-md">
+    <div id="toast-content" class="rounded-2xl bg-zinc-800 border border-zinc-700 px-4 py-3 shadow-2xl flex items-center gap-2.5 text-sm font-semibold text-zinc-100">
+      <span id="toast-icon"></span>
+      <span id="toast-message"></span>
+    </div>
+  </div>
+
+  <!-- Backup / Export / Import Modal -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-zinc-900 border border-zinc-800 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-zinc-100">Backup & Restore Logs</h3>
+          <p class="text-xs text-zinc-400">Keep your workout history safe across devices.</p>
+        </div>
+        <button onclick="closeBackupModal()" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-zinc-100">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Export Actions -->
+      <div class="space-y-2">
+        <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Export Your Data</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="downloadBackupJSON()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download JSON
+          </button>
+          <button onclick="copyBackupJSON()" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Import Actions -->
+      <div class="space-y-2 pt-2 border-t border-zinc-800">
+        <label for="import-json-textarea" class="text-xs font-bold uppercase tracking-wider text-zinc-400">Restore from JSON</label>
+        <textarea id="import-json-textarea" rows="4" placeholder="Paste exported JSON backup here or upload a .json file below..." class="w-full rounded-xl bg-zinc-950 border border-zinc-800 p-2.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-amber-500"></textarea>
+        <div class="flex items-center gap-2">
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs text-center cursor-pointer transition-colors">
+            Choose .JSON File
+            <input type="file" accept=".json,application/json" onchange="handleFileImport(event)" class="hidden" />
+          </label>
+          <button onclick="importBackupFromText()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition-colors">
+            Restore Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal (Replaces confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-zinc-900 border border-zinc-800 p-5 space-y-4 shadow-2xl">
+      <h3 id="confirm-title" class="text-base font-extrabold text-zinc-100">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs text-zinc-400 leading-relaxed"></p>
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-bold">Cancel</button>
+        <button id="confirm-action-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Exact 5-Day Hypertrophy & Big Three Training Program Data
+     */
+    const PROGRAM_DATA = [
+      {
+        id: 'day1',
+        shortLabel: 'Mon · D1',
+        title: 'Day 1: Heavy Squat & Bench',
+        duration: '65–75 min',
+        focus: 'Heavy Lower & Upper Compound Anchors + Lats, Biceps Long Head & Core',
+        strategy: 'Lead with crisp, submaximal execution on the Big Three (2-3 RIR) to build strength without exhausting your lower back early in the week, then push close to failure on upper-back, biceps, and core accessories.',
+        recoveryNote: 'Tomorrow shifts to low-fatigue isolation work so your legs, lower back, and chest recover fully before Wednesday.',
+        exercises: [
+          {
+            id: 'd1_squat',
+            name: 'Barbell Back Squat',
+            category: 'Primary Compound',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '6-8',
+            rir: '2 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 180,
+            notes: 'Heaviest squat day; use a moderate stance for strong quad and adductor involvement.'
+          },
+          {
+            id: 'd1_bench',
+            name: 'Flat Barbell Bench Press',
+            category: 'Primary Compound',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '6-8',
+            rir: '2 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 180,
+            notes: 'Controlled lowering phase to chest with strong, stable drive off the bottom.'
+          },
+          {
+            id: 'd1_deadlift',
+            name: 'Conventional Deadlift',
+            category: 'Primary Compound',
+            defaultSets: 2,
+            targetSetsLabel: '2 sets',
+            targetReps: '5-6',
+            rir: '3 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 180,
+            notes: 'Moderate load; prioritize crisp bar speed and tight bracing with zero grinding.'
+          },
+          {
+            id: 'd1_db_row',
+            name: 'Unilateral Dumbbell Row',
+            category: 'Lats & Upper Back',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-12/side',
+            rir: '1-2 RIR',
+            rest: '60-90 sec',
+            restSeconds: 90,
+            notes: 'Brace your free hand firmly on a bench; drive your elbow back toward your hip.'
+          },
+          {
+            id: 'd1_incline_curl',
+            name: 'Incline Dumbbell Curls',
+            category: 'Biceps Long Head',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-12',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Set bench to 45°–60° to place the biceps long head under a deep stretch at the bottom.'
+          },
+          {
+            id: 'd1_leg_raises',
+            name: 'Hanging Leg Raises',
+            category: 'Anterior Core',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-15',
+            rir: '1-2 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Curl pelvis upward toward ribs on each rep; use lifting straps if forearm grip fatigues.'
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        shortLabel: 'Tue · D2',
+        title: 'Day 2: Low-Fatigue Isolation',
+        duration: '45–50 min',
+        focus: 'Side & Rear Delts, Lengthened Hamstrings, Triceps Long Head & Calves',
+        strategy: 'Zero axial or spinal loading today. Because systemic fatigue is low, push isolation sets close to technical failure (0-1 RIR) with strict form and controlled eccentrics while keeping your torso and lower back fresh for Wednesday.',
+        recoveryNote: "Keep rest periods brisk (60-75 seconds) to maximize metabolic pump while finishing well rested for Wednesday's volume session.",
+        exercises: [
+          {
+            id: 'd2_cable_lat',
+            name: 'Cable Lateral Raises',
+            category: 'Side Delts',
+            defaultSets: 4,
+            targetSetsLabel: '4 sets',
+            targetReps: '12-15',
+            rir: '0-1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Set pulley at wrist height for constant bottom-to-top tension; lead with elbows.'
+          },
+          {
+            id: 'd2_rev_pec',
+            name: 'Reverse Pec Deck',
+            category: 'Rear Delts',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '12-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Sweep arms outward in a wide arc; control the return and keep upper traps relaxed.'
+          },
+          {
+            id: 'd2_seated_curl',
+            name: 'Seated Leg Curls',
+            category: 'Hamstrings Lengthened',
+            defaultSets: 3,
+            targetSetsLabel: '2-3 sets',
+            targetReps: '10-12',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Seated hip flexion stretches the hamstrings; lock thigh pad tight and control the eccentric.'
+          },
+          {
+            id: 'd2_skull_crusher',
+            name: 'Cable Skull Crushers',
+            category: 'Triceps Long Head',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Keep upper arms locked in place; let the rope or bar travel behind the forehead for a deep stretch.'
+          },
+          {
+            id: 'd2_standing_calf',
+            name: 'Standing Calf Raises',
+            category: 'Gastrocnemius',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-15',
+            rir: '0-1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Hold a strict 2-second pause in the deep bottom stretch on every rep to eliminate bounce.'
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        shortLabel: 'Wed · D3',
+        title: 'Day 3: Hypertrophy Volume & Upper Chest',
+        duration: '65–75 min',
+        focus: 'Moderate Compound Volume + Incline Press, Vertical Pull, Biceps & Adductors',
+        strategy: "Accumulate high-quality hypertrophy reps on Squat and Incline Bench while keeping Conventional Deadlifts light and technical (3 RIR) so your lower back stays fresh for Friday's heavy pull.",
+        recoveryNote: 'Avoid grinding on deadlifts today—your heaviest deadlift sets of the week are scheduled for Friday.',
+        exercises: [
+          {
+            id: 'd3_squat',
+            name: 'Barbell Back Squat',
+            category: 'Volume Compound',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-10',
+            rir: '2-3 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 150,
+            notes: 'Moderate load with a smooth, controlled tempo for quad and glute hypertrophy volume.'
+          },
+          {
+            id: 'd3_incline_bench',
+            name: 'Incline Barbell Bench Press',
+            category: 'Upper-Chest Compound',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-10',
+            rir: '2 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 150,
+            notes: 'Use a 30° bench angle to emphasize clavicular (upper) pec fibers without front-delt takeover.'
+          },
+          {
+            id: 'd3_deadlift',
+            name: 'Conventional Deadlift',
+            category: 'Technique Compound',
+            defaultSets: 2,
+            targetSetsLabel: '2 sets',
+            targetReps: '6',
+            rir: '3 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 150,
+            notes: 'Lighter technique sets; reinforce setup and bar path while preserving lower-back recovery.'
+          },
+          {
+            id: 'd3_lat_pulldown',
+            name: 'Lat Pulldown',
+            category: 'Vertical Pull Lats',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-12',
+            rir: '1-2 RIR',
+            rest: '60-90 sec',
+            restSeconds: 90,
+            notes: "Wide or neutral grip; pull elbows down toward ribs to complement Monday's horizontal rows."
+          },
+          {
+            id: 'd3_preacher_curl',
+            name: 'Preacher Curls (Machine or EZ-Bar)',
+            category: 'Biceps Short Head',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-12',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Locks upper arms forward to eliminate momentum and isolate the short head and mid-range.'
+          },
+          {
+            id: 'd3_adduction',
+            name: 'Seated Hip Adduction Machine',
+            category: 'Inner Thighs',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '12-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Directly trains the adductors with minimal systemic fatigue; pause briefly at peak contraction.'
+          }
+        ]
+      },
+      {
+        id: 'day4',
+        shortLabel: 'Thu · D4',
+        title: 'Day 4: Low-Fatigue Upper & Hamstrings',
+        duration: '50–55 min',
+        focus: 'Upper Chest, Side & Rear Delts, Lying Hamstrings, Triceps & Core',
+        strategy: "Second isolation session of the week. Keep Lying Leg Curls crisp at 1-2 RIR rather than grinding to failure so your hamstrings remain snappy and sore-free for Friday's heavy deadlifts.",
+        recoveryNote: "Prioritize hydration and carbohydrate intake tonight so you enter Friday's heavy deadlift session fully fueled.",
+        exercises: [
+          {
+            id: 'd4_cable_cross',
+            name: 'Low-to-High Cable Crossovers',
+            category: 'Upper Chest',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '12-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Set pulleys low; sweep hands upward and inward across your upper chest with a 1-second squeeze.'
+          },
+          {
+            id: 'd4_db_lat',
+            name: 'Dumbbell Lateral Raises',
+            category: 'Side Delts',
+            defaultSets: 4,
+            targetSetsLabel: '4 sets',
+            targetReps: '12-15',
+            rir: '0-1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Second side-delt hit of the week; slight forward torso lean, raise to shoulder height without swinging.'
+          },
+          {
+            id: 'd4_rev_pec',
+            name: 'Reverse Pec Deck (or Cable Rear Flyes)',
+            category: 'Rear Delts',
+            defaultSets: 3,
+            targetSetsLabel: '2-3 sets',
+            targetReps: '12-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Second rear-delt hit of the week; maintain constant tension and control the lowering phase.'
+          },
+          {
+            id: 'd4_lying_curl',
+            name: 'Lying Leg Curls',
+            category: 'Hamstrings Extended Hip',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-15',
+            rir: '1-2 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Keep hips pressed firmly into the bench pad so your lower back does not arch during curls.'
+          },
+          {
+            id: 'd4_pushdowns',
+            name: 'Cable Triceps Pushdowns',
+            category: 'Triceps Lateral & Medial',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Straight bar or rope attachment; pin elbows to your sides and lock out cleanly at the bottom.'
+          },
+          {
+            id: 'd4_ab_crunch',
+            name: 'Seated Ab Crunch Machine',
+            category: 'Anterior Core',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-15',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Focus on curling the ribcage down toward the pelvis with zero lower-back strain.'
+          }
+        ]
+      },
+      {
+        id: 'day5',
+        shortLabel: 'Fri · D5',
+        title: 'Day 5: Heavy Deadlift & Bench Volume',
+        duration: '65–70 min',
+        focus: 'Heaviest Pull of the Week + Flat Bench, Mid-Back, Brachialis & Soleus',
+        strategy: 'Keep Squats conservative (3 RIR) as an active primer so you can pour your peak energy into your heaviest Conventional Deadlift sets of the week before heading into 48 hours of weekend recovery.',
+        recoveryNote: 'Weekend Recovery ahead: optional light movement on Saturday and full rest Sunday before Monday’s reset.',
+        exercises: [
+          {
+            id: 'd5_squat',
+            name: 'Barbell Back Squat',
+            category: 'Primer Compound',
+            defaultSets: 3,
+            targetSetsLabel: '2-3 sets',
+            targetReps: '6-8',
+            rir: '3 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 150,
+            notes: 'Lighter, crisp technique sets to warm up hips and legs without draining energy for deadlifts.'
+          },
+          {
+            id: 'd5_bench',
+            name: 'Flat Barbell Bench Press',
+            category: 'Hypertrophy Compound',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-10',
+            rir: '2 RIR',
+            rest: '2.5-3 min',
+            restSeconds: 150,
+            notes: 'Higher-rep pressing focus; maintain consistent bar path and strong pec tension throughout.'
+          },
+          {
+            id: 'd5_deadlift',
+            name: 'Conventional Deadlift',
+            category: 'Heavy Pull Anchor',
+            defaultSets: 2,
+            targetSetsLabel: '2 sets',
+            targetReps: '4-5',
+            rir: '2 RIR',
+            rest: '3 min',
+            restSeconds: 180,
+            notes: 'Heaviest pull of the week; brace hard before every rep and take full rest between sets.'
+          },
+          {
+            id: 'd5_seated_row',
+            name: 'Seated Cable Row',
+            category: 'Mid-Back Thickness',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '8-12',
+            rir: '1-2 RIR',
+            rest: '60-90 sec',
+            restSeconds: 90,
+            notes: 'Use a neutral or close-grip handle; keep torso upright and squeeze shoulder blades together.'
+          },
+          {
+            id: 'd5_hammer_curl',
+            name: 'Dumbbell Hammer Curls',
+            category: 'Brachialis & Forearms',
+            defaultSets: 3,
+            targetSetsLabel: '3 sets',
+            targetReps: '10-12',
+            rir: '1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 75,
+            notes: 'Neutral palms-in grip; builds brachialis and forearm thickness without taxing deadlift grip earlier.'
+          },
+          {
+            id: 'd5_seated_calf',
+            name: 'Seated Calf Raises',
+            category: 'Soleus',
+            defaultSets: 3,
+            targetSetsLabel: '2-3 sets',
+            targetReps: '10-15',
+            rir: '0-1 RIR',
+            rest: '60-90 sec',
+            restSeconds: 60,
+            notes: 'Bent-knee position targets the soleus; hold a 2-second bottom stretch to complement Tuesday.'
+          }
+        ]
+      },
+      {
+        id: 'weekend',
+        shortLabel: 'Sat–Sun',
+        title: 'Saturday & Sunday: Weekend Recovery',
+        duration: 'Optional 15–25 min',
+        focus: 'Active Recovery & Systemic Nervous System Reset',
+        strategy: 'Optional easy 15-25 min conversational jog and submaximal push-ups/pull-ups (3-4 RIR) on Saturday, followed by complete rest on Sunday before Monday\'s reset.',
+        recoveryNote: 'Sleep 7–9 hours, stay hydrated, and hit your protein targets so Monday’s heavy squat & bench session starts at 100%.',
+        isRecoveryDay: true,
+        exercises: []
+      }
+    ];
+
+    /**
+     * Application State & LocalStorage Keys
+     */
+    const STORAGE_KEY = 'big3_hypertrophy_tracker_v1';
+    const TIMER_STORAGE_KEY = 'big3_hypertrophy_timer_end_v1';
+
+    let appState = {
+      selectedDayId: 'day1',
+      activeView: 'train',
+      // Draft sets keyed by exercise.id: [{ weight: '', reps: '', done: false }, ...]
+      drafts: {},
+      // Last recorded working weight & sets keyed by canonical exercise name:
+      // { "Barbell Back Squat": { topWeight: 120, lastSets: [{weight: 120, reps: 7}, ...], date: "2026-12-10" } }
+      workingWeights: {},
+      // Array of completed workout logs:
+      // [{ id, date, dayId, dayTitle, exercises: [{ id, name, category, sets: [{weight, reps}] }] }]
+      history: [],
+      // UI state for expanded cue notes
+      expandedNotes: {}
+    };
+
+    /**
+     * Load & Persist State Safely
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            drafts: parsed.drafts || {},
+            workingWeights: parsed.workingWeights || {},
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            expandedNotes: parsed.expandedNotes || {}
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load workout state:', err);
+      }
+      ensureDraftsInitialized();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Failed to save workout state:', err);
+        showToast('Storage warning: could not save locally.', 'error');
+      }
+    }
+
+    function ensureDraftsInitialized() {
+      PROGRAM_DATA.forEach(day => {
+        if (day.isRecoveryDay) return;
+        day.exercises.forEach(ex => {
+          if (!Array.isArray(appState.drafts[ex.id]) || appState.drafts[ex.id].length === 0) {
+            appState.drafts[ex.id] = Array.from({ length: ex.defaultSets }, () => ({
+              weight: '',
+              reps: '',
+              done: false
+            }));
+          }
+        });
+      });
+    }
+
+    /**
+     * Toast Notification Helper
+     */
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      if (type === 'error') {
+        iconEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>`;
+      } else if (type === 'timer') {
+        iconEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping inline-block"></span>`;
+      } else {
+        iconEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>`;
+      }
+
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 3000);
+    }
+
+    /**
+     * View Switching (Train vs Progress)
+     */
+    function switchView(view) {
+      appState.activeView = view;
+      const trainSection = document.getElementById('view-train');
+      const progressSection = document.getElementById('view-progress');
+      const trainBtn = document.getElementById('nav-train-btn');
+      const progressBtn = document.getElementById('nav-progress-btn');
+
+      if (view === 'train') {
+        trainSection.classList.remove('hidden');
+        progressSection.classList.add('hidden');
+        trainBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-zinc-950 shadow-sm';
+        progressBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-zinc-100';
+      } else {
+        trainSection.classList.add('hidden');
+        progressSection.classList.remove('hidden');
+        progressBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-zinc-950 shadow-sm';
+        trainBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-zinc-100';
+        renderProgressView();
+      }
+    }
+
+    /**
+     * Day Selection & Rendering
+     */
+    function selectDay(dayId) {
+      appState.selectedDayId = dayId;
+      saveState();
+      renderTrainView();
+    }
+
+    function renderTrainView() {
+      const selectorEl = document.getElementById('day-selector');
+      const headerEl = document.getElementById('day-header-card');
+      const listEl = document.getElementById('exercise-list');
+      const footerEl = document.getElementById('day-footer-actions');
+
+      // 1. Render Day Pills
+      selectorEl.innerHTML = PROGRAM_DATA.map(day => {
+        const isSelected = day.id === appState.selectedDayId;
+        return `
+          <button
+            onclick="selectDay('${day.id}')"
+            role="tab"
+            aria-selected="${isSelected}"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all shrink-0 border ${
+              isSelected
+                ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-lg shadow-amber-500/20'
+                : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-700'
+            }"
+          >
+            ${day.shortLabel}
+          </button>
+        `;
+      }).join('');
+
+      const activeDay = PROGRAM_DATA.find(d => d.id === appState.selectedDayId) || PROGRAM_DATA[0];
+
+      // 2. Render Day Overview Banner
+      headerEl.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/25 mb-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Est. ${activeDay.duration}
+            </span>
+            <h2 class="text-lg font-extrabold text-zinc-100 leading-snug">${activeDay.title}</h2>
+          </div>
+        </div>
+        <div class="text-xs text-zinc-300 font-medium">
+          <span class="text-zinc-500 font-bold uppercase tracking-wider text-[10px] block mb-0.5">Primary Focus</span>
+          ${activeDay.focus}
+        </div>
+        <div class="rounded-xl bg-zinc-950/80 border border-zinc-800/80 p-3 text-xs text-zinc-300 leading-relaxed">
+          <span class="text-amber-400 font-bold">Session Strategy: </span>${activeDay.strategy}
+        </div>
+      `;
+
+      // 3. Handle Weekend Recovery Card vs Workout Exercises
+      if (activeDay.isRecoveryDay) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-950/40 via-zinc-900 to-zinc-900 border border-emerald-500/30 p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div>
+                <h3 class="text-base font-extrabold text-emerald-300">Active Recovery & Rest</h3>
+                <p class="text-xs text-zinc-400">48-hour recovery window after Friday's heavy deadlifts</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-zinc-950/80 border border-zinc-800 p-3.5 space-y-1">
+                <div class="text-xs font-extrabold text-amber-400">Saturday · Optional Light Movement</div>
+                <p class="text-xs text-zinc-300 leading-relaxed">Easy 15–25 min conversational jog and submaximal push-ups/pull-ups (3–4 RIR) for blood flow without fatigue.</p>
+              </div>
+              <div class="rounded-xl bg-zinc-950/80 border border-zinc-800 p-3.5 space-y-1">
+                <div class="text-xs font-extrabold text-emerald-400">Sunday · Complete Rest</div>
+                <p class="text-xs text-zinc-300 leading-relaxed">Full rest day. Focus on hydration, nutrition, and sleep before Monday's Heavy Squat & Bench session.</p>
+              </div>
+            </div>
+          </div>
+        `;
+        footerEl.innerHTML = `
+          <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-3.5 text-xs text-zinc-300 leading-relaxed">
+            <span class="text-emerald-400 font-bold">Recovery Note: </span>${activeDay.recoveryNote}
+          </div>
+        `;
+        return;
+      }
+
+      // Render Exercise Cards
+      listEl.innerHTML = activeDay.exercises.map((ex, index) => {
+        const sets = appState.drafts[ex.id] || [];
+        const prevRecord = appState.workingWeights[ex.name];
+        const hasPrev = prevRecord && typeof prevRecord.topWeight === 'number' && prevRecord.topWeight > 0;
+        const isNotesOpen = !!appState.expandedNotes[ex.id];
+        const completedSetsCount = sets.filter(s => s.done).length;
+        const allDone = sets.length > 0 && completedSetsCount === sets.length;
+
+        return `
+          <article class="rounded-2xl bg-zinc-900 border ${allDone ? 'border-emerald-500/50' : 'border-zinc-800'} overflow-hidden shadow-md transition-colors">
+            <!-- Card Top Header -->
+            <div class="p-4 pb-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-zinc-800 text-[11px] font-extrabold text-amber-400">${index + 1}</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">${ex.category}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-zinc-100 leading-tight">${ex.name}</h3>
+                </div>
+
+                <!-- Last / Current Working Weight Badge -->
+                <div class="shrink-0 text-right">
+                  ${
+                    hasPrev
+                      ? `<div class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                           <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 leading-none">Last / Current</div>
+                           <div class="text-sm font-extrabold text-emerald-300 mt-0.5">${prevRecord.topWeight} kg</div>
+                         </div>`
+                      : `<div class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800">
+                           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 leading-none">Working Wt</div>
+                           <div class="text-xs font-bold text-zinc-400 mt-0.5">Not set</div>
+                         </div>`
+                  }
+                </div>
+              </div>
+
+              <!-- Target Prescription Pills & Cue Toggle -->
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
+                  <span class="px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-200">${ex.targetSetsLabel} × ${ex.targetReps}</span>
+                  <span class="px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300">${ex.rir}</span>
+                  <button onclick="startRestTimer(${ex.restSeconds})" title="Start ${ex.rest} rest timer" class="px-2 py-1 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 flex items-center gap-1 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    ${ex.rest}
+                  </button>
+                </div>
+
+                <button onclick="toggleExerciseNotes('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-[11px] font-bold text-zinc-300 flex items-center gap-1 transition-colors">
+                  <span>Cue</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 transition-transform ${isNotesOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+
+              <!-- Collapsible Execution Cue -->
+              ${
+                isNotesOpen
+                  ? `<div class="rounded-xl bg-zinc-950 border border-zinc-800/90 p-3 text-xs text-zinc-300 leading-relaxed">
+                       <span class="text-amber-400 font-bold">Execution: </span>${ex.notes}
+                     </div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Set-by-Set Logging Table -->
+            <div class="bg-zinc-950/60 border-t border-zinc-800/80 px-3.5 py-3 space-y-2">
+              <!-- Column Headers -->
+              <div class="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500 px-1">
+                <div class="col-span-2">Set</div>
+                <div class="col-span-4 text-center">Weight (kg)</div>
+                <div class="col-span-4 text-center">Reps</div>
+                <div class="col-span-2 text-right">Done</div>
+              </div>
+
+              <!-- Set Rows -->
+              <div class="space-y-2">
+                ${sets.map((setObj, sIdx) => `
+                  <div class="grid grid-cols-12 gap-2 items-center rounded-xl p-1.5 transition-colors ${setObj.done ? 'bg-emerald-500/10 border border-emerald-500/25' : 'bg-zinc-900/90 border border-zinc-800/80'}">
+                    <div class="col-span-2 flex items-center gap-1 pl-1">
+                      <span class="text-xs font-extrabold ${setObj.done ? 'text-emerald-400' : 'text-zinc-400'}">#${sIdx + 1}</span>
+                      ${
+                        sets.length > 1
+                          ? `<button onclick="removeSet('${ex.id}', ${sIdx})" title="Remove Set" class="text-zinc-600 hover:text-rose-400 p-0.5">
+                               <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                             </button>`
+                          : ''
+                      }
+                    </div>
+
+                    <div class="col-span-4">
+                      <input
+                        type="number"
+                        inputmode="decimal"
+                        step="0.5"
+                        min="0"
+                        placeholder="${hasPrev ? prevRecord.topWeight : '0'}"
+                        value="${setObj.weight}"
+                        oninput="updateSetField('${ex.id}', ${sIdx}, 'weight', this.value)"
+                        aria-label="Set ${sIdx + 1} weight in kg"
+                        class="w-full rounded-lg bg-zinc-950 border border-zinc-700/90 focus:border-amber-500 focus:outline-none py-2 px-2 text-center text-sm font-extrabold text-zinc-100 placeholder:text-zinc-600"
+                      />
+                    </div>
+
+                    <div class="col-span-4">
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        placeholder="${ex.targetReps.split('/')[0]}"
+                        value="${setObj.reps}"
+                        oninput="updateSetField('${ex.id}', ${sIdx}, 'reps', this.value)"
+                        aria-label="Set ${sIdx + 1} reps"
+                        class="w-full rounded-lg bg-zinc-950 border border-zinc-700/90 focus:border-amber-500 focus:outline-none py-2 px-2 text-center text-sm font-extrabold text-zinc-100 placeholder:text-zinc-600"
+                      />
+                    </div>
+
+                    <div class="col-span-2 flex justify-end pr-0.5">
+                      <button
+                        onclick="toggleSetDone('${ex.id}', ${sIdx}, ${ex.restSeconds})"
+                        aria-label="Mark Set ${sIdx + 1} Complete"
+                        class="w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-90 ${
+                          setObj.done
+                            ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/25'
+                            : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200'
+                        }"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Card Footer Actions: + Add Set & Quick-Fill Previous -->
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button onclick="addSet('${ex.id}')" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 flex items-center gap-1 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Set
+                </button>
+
+                ${
+                  hasPrev
+                    ? `<button onclick="quickFillPrevious('${ex.id}', '${ex.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-xs font-bold text-amber-300 flex items-center gap-1 transition-colors">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                         Copy Last (${prevRecord.topWeight} kg)
+                       </button>`
+                    : `<span class="text-[11px] text-zinc-600 font-medium">Log sets to save working weight</span>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // 4. Render Recovery Note & Finish Workout Button
+      footerEl.innerHTML = `
+        <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-3.5 text-xs text-zinc-300 leading-relaxed">
+          <span class="text-emerald-400 font-bold">Recovery Note: </span>${activeDay.recoveryNote}
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button onclick="clearDayDraft('${activeDay.id}')" class="px-4 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors">
+            Reset Sets
+          </button>
+          <button onclick="finishAndSaveWorkout('${activeDay.id}')" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 active:scale-[0.99] text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Finish & Save Workout
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * Set Input & Interaction Handlers
+     */
+    function toggleExerciseNotes(exerciseId) {
+      appState.expandedNotes[exerciseId] = !appState.expandedNotes[exerciseId];
+      saveState();
+      renderTrainView();
+    }
+
+    function updateSetField(exerciseId, setIndex, field, value) {
+      if (!appState.drafts[exerciseId] || !appState.drafts[exerciseId][setIndex]) return;
+      appState.drafts[exerciseId][setIndex][field] = value;
+      saveState();
+    }
+
+    function toggleSetDone(exerciseId, setIndex, defaultRestSeconds) {
+      const setObj = appState.drafts[exerciseId]?.[setIndex];
+      if (!setObj) return;
+
+      // If weight is blank when checking off, auto-fill from previous working weight or previous set if available
+      if (!setObj.done && (setObj.weight === '' || setObj.weight === null)) {
+        const prevSetWeight = setIndex > 0 ? appState.drafts[exerciseId][setIndex - 1]?.weight : '';
+        if (prevSetWeight !== '') {
+          setObj.weight = prevSetWeight;
+        }
+      }
+
+      setObj.done = !setObj.done;
+      saveState();
+      renderTrainView();
+
+      // Automatically start rest timer when completing a set
+      if (setObj.done && defaultRestSeconds) {
+        startRestTimer(defaultRestSeconds);
+      }
+    }
+
+    function addSet(exerciseId) {
+      if (!appState.drafts[exerciseId]) appState.drafts[exerciseId] = [];
+      const lastSet = appState.drafts[exerciseId][appState.drafts[exerciseId].length - 1];
+      appState.drafts[exerciseId].push({
+        weight: lastSet ? lastSet.weight : '',
+        reps: lastSet ? lastSet.reps : '',
+        done: false
+      });
+      saveState();
+      renderTrainView();
+    }
+
+    function removeSet(exerciseId, setIndex) {
+      if (!appState.drafts[exerciseId] || appState.drafts[exerciseId].length <= 1) return;
+      appState.drafts[exerciseId].splice(setIndex, 1);
+      saveState();
+      renderTrainView();
+    }
+
+    function quickFillPrevious(exerciseId, exerciseName) {
+      const prevRecord = appState.workingWeights[exerciseName];
+      if (!prevRecord) return;
+
+      const currentSets = appState.drafts[exerciseId] || [];
+      appState.drafts[exerciseId] = currentSets.map((s, idx) => {
+        const prevSet = prevRecord.lastSets?.[idx] || prevRecord.lastSets?.[0];
+        return {
+          weight: prevSet ? String(prevSet.weight) : String(prevRecord.topWeight),
+          reps: prevSet && prevSet.reps ? String(prevSet.reps) : s.reps,
+          done: false
+        };
+      });
+      saveState();
+      renderTrainView();
+      showToast(`Filled ${exerciseName} with ${prevRecord.topWeight} kg`);
+    }
+
+    function clearDayDraft(dayId) {
+      const day = PROGRAM_DATA.find(d => d.id === dayId);
+      if (!day) return;
+      openConfirmModal(
+        'Reset Today’s Sets?',
+        'This clears the current input boxes for this day without deleting your saved workout history.',
+        () => {
+          day.exercises.forEach(ex => {
+            appState.drafts[ex.id] = Array.from({ length: ex.defaultSets }, () => ({
+              weight: '',
+              reps: '',
+              done: false
+            }));
+          });
+          saveState();
+          renderTrainView();
+          showToast('Sets reset for fresh session');
+        }
+      );
+    }
+
+    /**
+     * Save Completed Workout & Update Working Weights
+     */
+    function finishAndSaveWorkout(dayId) {
+      const day = PROGRAM_DATA.find(d => d.id === dayId);
+      if (!day) return;
+
+      const loggedExercises = [];
+      const todayISO = new Date().toISOString();
+
+      day.exercises.forEach(ex => {
+        const draftSets = appState.drafts[ex.id] || [];
+        // Keep sets that have at least weight or reps entered (or marked done)
+        const validSets = draftSets
+          .map(s => ({
+            weight: parseFloat(s.weight) || 0,
+            reps: parseInt(s.reps, 10) || 0,
+            done: !!s.done
+          }))
+          .filter(s => s.weight > 0 || s.reps > 0 || s.done);
+
+        if (validSets.length > 0) {
+          loggedExercises.push({
+            id: ex.id,
+            name: ex.name,
+            category: ex.category,
+            sets: validSets.map(({ weight, reps }) => ({ weight, reps }))
+          });
+
+          // Update Current Working Weight for this exercise
+          const maxWeight = Math.max(...validSets.map(s => s.weight));
+          if (maxWeight > 0) {
+            appState.workingWeights[ex.name] = {
+              topWeight: maxWeight,
+              lastSets: validSets.map(({ weight, reps }) => ({ weight, reps })),
+              date: todayISO
+            };
+          }
+        }
+      });
+
+      if (loggedExercises.length === 0) {
+        showToast('Enter weight or reps for at least one set first.', 'error');
+        return;
+      }
+
+      const sessionRecord = {
+        id: 'sess_' + Date.now(),
+        date: todayISO,
+        dayId: day.id,
+        dayTitle: day.title,
+        exercises: loggedExercises
+      };
+
+      appState.history.unshift(sessionRecord);
+
+      // Reset checkmarks on drafts while keeping weights ready for next session
+      day.exercises.forEach(ex => {
+        if (appState.drafts[ex.id]) {
+          appState.drafts[ex.id] = appState.drafts[ex.id].map(s => ({
+            ...s,
+            done: false
+          }));
+        }
+      });
+
+      saveState();
+      renderTrainView();
+      showToast(`Saved ${day.title} to your logbook!`);
+    }
+
+    /**
+     * Built-in Rest Timer Logic (Timestamp-Based for Background/Minimize Accuracy)
+     */
+    let restInterval = null;
+    let restRemaining = 0;
+    let restEndTime = null;
+    let sharedAudioCtx = null;
+
+    function unlockAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTimerChime() {
+      try {
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.18, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.36);
+        });
+      } catch (e) {
+        // Ignore audio context restrictions if not interacted
+      }
+    }
+
+    function persistTimerEnd(endTs) {
+      try {
+        if (endTs && endTs > 0) {
+          localStorage.setItem(TIMER_STORAGE_KEY, String(endTs));
+        } else {
+          localStorage.removeItem(TIMER_STORAGE_KEY);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function readPersistedTimerEnd() {
+      try {
+        const raw = localStorage.getItem(TIMER_STORAGE_KEY);
+        const parsed = raw ? parseInt(raw, 10) : 0;
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleTimerCompleted(playChime = true) {
+      restRemaining = 0;
+      restEndTime = null;
+      persistTimerEnd(null);
+      clearInterval(restInterval);
+      restInterval = null;
+      updateTimerUI(true);
+      if (playChime) {
+        playTimerChime();
+        showToast('Rest complete — ready for next set!', 'timer');
+      }
+    }
+
+    function syncRestTimerFromTimestamp(allowCompletionChime = true) {
+      if (!restEndTime) {
+        restEndTime = readPersistedTimerEnd();
+      }
+      if (!restEndTime) {
+        restRemaining = 0;
+        updateTimerUI(false);
+        return;
+      }
+
+      const diffMs = restEndTime - Date.now();
+      if (diffMs <= 0) {
+        handleTimerCompleted(allowCompletionChime);
+      } else {
+        restRemaining = Math.ceil(diffMs / 1000);
+        updateTimerUI(false);
+        if (!restInterval) {
+          restInterval = setInterval(() => {
+            syncRestTimerFromTimestamp(true);
+          }, 250);
+        }
+      }
+    }
+
+    function updateTimerUI(isJustCompleted = false) {
+      const displayEl = document.getElementById('timer-display');
+      const dotEl = document.getElementById('timer-status-dot');
+      const stopBtn = document.getElementById('timer-stop-btn');
+
+      const mins = Math.floor(restRemaining / 60);
+      const secs = restRemaining % 60;
+      displayEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (restRemaining > 0) {
+        displayEl.classList.remove('text-zinc-100', 'text-emerald-400');
+        displayEl.classList.add('text-amber-400');
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        stopBtn.classList.remove('hidden');
+      } else {
+        displayEl.classList.remove('text-amber-400');
+        if (isJustCompleted) {
+          displayEl.classList.remove('text-zinc-100');
+          displayEl.classList.add('text-emerald-400');
+        } else {
+          displayEl.classList.remove('text-emerald-400');
+          displayEl.classList.add('text-zinc-100');
+        }
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-zinc-600';
+        stopBtn.classList.add('hidden');
+      }
+    }
+
+    function startRestTimer(seconds) {
+      unlockAudioContext();
+      clearInterval(restInterval);
+      restInterval = null;
+      const safeSeconds = Math.max(1, Number(seconds) || 60);
+      restEndTime = Date.now() + safeSeconds * 1000;
+      persistTimerEnd(restEndTime);
+      syncRestTimerFromTimestamp(false);
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      restInterval = null;
+      restRemaining = 0;
+      restEndTime = null;
+      persistTimerEnd(null);
+      updateTimerUI(false);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncRestTimerFromTimestamp(true);
+      }
+    });
+
+    window.addEventListener('pageshow', () => {
+      syncRestTimerFromTimestamp(true);
+    });
+
+    window.addEventListener('focus', () => {
+      syncRestTimerFromTimestamp(true);
+    });
+
+    /**
+     * Progress & History Rendering + SVG Chart
+     */
+    function getUniqueExerciseNames() {
+      const bigThree = [
+        'Barbell Back Squat',
+        'Flat Barbell Bench Press',
+        'Conventional Deadlift'
+      ];
+      const others = new Set();
+      PROGRAM_DATA.forEach(day => {
+        day.exercises.forEach(ex => {
+          if (!bigThree.includes(ex.name)) {
+            others.add(ex.name);
+          }
+        });
+      });
+      return [...bigThree, ...Array.from(others)];
+    }
+
+    function renderProgressView() {
+      const selectEl = document.getElementById('progress-exercise-select');
+      const currentVal = selectEl.value;
+      const allNames = getUniqueExerciseNames();
+
+      selectEl.innerHTML = allNames
+        .map(name => `<option value="${name}">${name}</option>`)
+        .join('');
+
+      if (currentVal && allNames.includes(currentVal)) {
+        selectEl.value = currentVal;
+      } else {
+        selectEl.value = 'Barbell Back Squat';
+      }
+
+      renderProgressChart();
+      renderHistoryList();
+    }
+
+    function calculateEpley1RM(weight, reps) {
+      if (!weight || weight <= 0) return 0;
+      if (!reps || reps <= 1) return weight;
+      return Math.round(weight * (1 + reps / 30) * 10) / 10;
+    }
+
+    function renderProgressChart() {
+      const selectedName = document.getElementById('progress-exercise-select').value;
+      const statsGridEl = document.getElementById('pr-stats-grid');
+      const chartContainer = document.getElementById('progress-chart-container');
+
+      // Extract chronological data points for selected exercise
+      const points = [];
+      const reversedHistory = [...appState.history].reverse();
+
+      reversedHistory.forEach(session => {
+        const match = session.exercises.find(e => e.name === selectedName);
+        if (match && match.sets && match.sets.length > 0) {
+          let topWeight = 0;
+          let best1RM = 0;
+          match.sets.forEach(s => {
+            if (s.weight > topWeight) topWeight = s.weight;
+            const est = calculateEpley1RM(s.weight, s.reps);
+            if (est > best1RM) best1RM = est;
+          });
+          if (topWeight > 0) {
+            const d = new Date(session.date);
+            const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            points.push({ dateLabel: label, topWeight, best1RM });
+          }
+        }
+      });
+
+      const currentWorking = appState.workingWeights[selectedName]?.topWeight || 0;
+      const allTimeTop = points.length > 0 ? Math.max(...points.map(p => p.topWeight)) : currentWorking;
+      const allTime1RM = points.length > 0 ? Math.max(...points.map(p => p.best1RM)) : 0;
+
+      statsGridEl.innerHTML = `
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-2.5 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Current Wt</div>
+          <div class="text-sm sm:text-base font-extrabold text-zinc-100 mt-0.5">${currentWorking > 0 ? currentWorking + ' kg' : '—'}</div>
+        </div>
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-2.5 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400/80">Top Weight PR</div>
+          <div class="text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">${allTimeTop > 0 ? allTimeTop + ' kg' : '—'}</div>
+        </div>
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-2.5 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Est. 1RM PR</div>
+          <div class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">${allTime1RM > 0 ? allTime1RM + ' kg' : '—'}</div>
+        </div>
+      `;
+
+      if (points.length === 0) {
+        chartContainer.innerHTML = `
+          <div class="text-center px-4">
+            <p class="text-xs font-semibold text-zinc-400">No logged sessions for ${selectedName} yet.</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Complete a workout in the Train tab to plot your progress.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Render responsive SVG Line Chart
+      const width = 480;
+      const height = 165;
+      const padLeft = 38;
+      const padRight = 18;
+      const padTop = 18;
+      const padBottom = 26;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const allVals = points.flatMap(p => [p.topWeight, p.best1RM]);
+      let minVal = Math.min(...allVals);
+      let maxVal = Math.max(...allVals);
+      if (minVal === maxVal) {
+        minVal = Math.max(0, minVal - 10);
+        maxVal = maxVal + 10;
+      } else {
+        const range = maxVal - minVal;
+        minVal = Math.max(0, minVal - range * 0.15);
+        maxVal = maxVal + range * 0.15;
+      }
+
+      const getX = idx => {
+        if (points.length === 1) return padLeft + plotW / 2;
+        return padLeft + (idx / (points.length - 1)) * plotW;
+      };
+      const getY = val => padTop + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+      const weightCoords = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.topWeight).toFixed(1)}`).join(' ');
+      const ormCoords = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.best1RM).toFixed(1)}`).join(' ');
+
+      const yMid = ((minVal + maxVal) / 2).toFixed(0);
+
+      chartContainer.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+          <!-- Horizontal Grid Lines -->
+          <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="#27272a" stroke-dasharray="3 3" />
+          <line x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${width - padRight}" y2="${padTop + plotH / 2}" stroke="#27272a" stroke-dasharray="3 3" />
+          <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#27272a" />
+
+          <!-- Y Axis Labels -->
+          <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" fill="#71717a" font-size="10" font-weight="600">${Math.round(maxVal)}</text>
+          <text x="${padLeft - 6}" y="${padTop + plotH / 2 + 4}" text-anchor="end" fill="#71717a" font-size="10" font-weight="600">${yMid}</text>
+          <text x="${padLeft - 6}" y="${padTop + plotH + 4}" text-anchor="end" fill="#71717a" font-size="10" font-weight="600">${Math.round(minVal)}</text>
+
+          <!-- Est 1RM Line (Emerald) -->
+          ${
+            points.length > 1
+              ? `<polyline fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="4 3" points="${ormCoords}" />`
+              : ''
+          }
+          <!-- Top Weight Line (Amber) -->
+          ${
+            points.length > 1
+              ? `<polyline fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${weightCoords}" />`
+              : ''
+          }
+
+          <!-- Data Points & Date Labels -->
+          ${points
+            .map((p, i) => {
+              const cx = getX(i);
+              const cyW = getY(p.topWeight);
+              const cyO = getY(p.best1RM);
+              const showLabel = points.length <= 7 || i === 0 || i === points.length - 1 || i % Math.ceil(points.length / 5) === 0;
+              return `
+                <circle cx="${cx}" cy="${cyO}" r="3.5" fill="#34d399" />
+                <circle cx="${cx}" cy="${cyW}" r="4.5" fill="#f59e0b" stroke="#09090b" stroke-width="1.5" />
+                <text x="${cx}" y="${cyW - 8}" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">${p.topWeight}</text>
+                ${
+                  showLabel
+                    ? `<text x="${cx}" y="${height - 6}" text-anchor="middle" fill="#71717a" font-size="10" font-weight="600">${p.dateLabel}</text>`
+                    : ''
+                }
+              `;
+            })
+            .join('')}
+        </svg>
+      `;
+    }
+
+    function renderHistoryList() {
+      const listEl = document.getElementById('history-list');
+      const countEl = document.getElementById('history-count-badge');
+      countEl.textContent = `${appState.history.length} ${appState.history.length === 1 ? 'session' : 'sessions'}`;
+
+      if (appState.history.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center space-y-1">
+            <p class="text-sm font-bold text-zinc-300">No workouts saved yet</p>
+            <p class="text-xs text-zinc-500">Log your sets on any training day and tap "Finish & Save Workout".</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appState.history
+        .map(session => {
+          const d = new Date(session.date);
+          const dateStr = d.toLocaleDateString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+          const timeStr = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+          return `
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-amber-400">${dateStr} · ${timeStr}</div>
+                  <h3 class="text-sm font-extrabold text-zinc-100">${session.dayTitle}</h3>
+                </div>
+                <button onclick="deleteHistorySession('${session.id}')" title="Delete Session" class="p-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-500 hover:text-rose-400 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+
+              <div class="space-y-1.5 pt-1 border-t border-zinc-800/80">
+                ${session.exercises
+                  .map(ex => {
+                    const setsSummary = ex.sets
+                      .map(s => `${s.weight}kg×${s.reps}`)
+                      .join(', ');
+                    return `
+                      <div class="flex items-baseline justify-between gap-2 text-xs">
+                        <span class="font-semibold text-zinc-300 truncate">${ex.name}</span>
+                        <span class="font-mono text-[11px] text-emerald-400 shrink-0">${setsSummary}</span>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function deleteHistorySession(sessionId) {
+      openConfirmModal(
+        'Delete Workout Session?',
+        'This will permanently remove this logged workout from your history.',
+        () => {
+          appState.history = appState.history.filter(s => s.id !== sessionId);
+          saveState();
+          renderProgressView();
+          showToast('Session removed from history');
+        }
+      );
+    }
+
+    /**
+     * Backup & Restore Modal Logic
+     */
+    function openBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      document.getElementById('import-json-textarea').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getExportPayload() {
+      return JSON.stringify(
+        {
+          app: '5-Day Hypertrophy & Big Three Tracker',
+          exportedAt: new Date().toISOString(),
+          workingWeights: appState.workingWeights,
+          history: appState.history,
+          drafts: appState.drafts
+        },
+        null,
+        2
+      );
+    }
+
+    function downloadBackupJSON() {
+      const jsonStr = getExportPayload();
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `workout-backup-${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded');
+    }
+
+    function copyBackupJSON() {
+      const jsonStr = getExportPayload();
+      const tempArea = document.createElement('textarea');
+      tempArea.value = jsonStr;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Backup JSON copied to clipboard');
+      } catch (err) {
+        showToast('Could not copy automatically—use Download JSON', 'error');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function applyImportedData(rawJson) {
+      try {
+        const parsed = JSON.parse(rawJson);
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Invalid JSON structure');
+        }
+        if (parsed.workingWeights && typeof parsed.workingWeights === 'object') {
+          appState.workingWeights = parsed.workingWeights;
+        }
+        if (Array.isArray(parsed.history)) {
+          appState.history = parsed.history;
+        }
+        if (parsed.drafts && typeof parsed.drafts === 'object') {
+          appState.drafts = parsed.drafts;
+        }
+        ensureDraftsInitialized();
+        saveState();
+        renderTrainView();
+        if (appState.activeView === 'progress') {
+          renderProgressView();
+        }
+        closeBackupModal();
+        showToast('Workout data restored successfully!');
+      } catch (err) {
+        showToast('Invalid JSON backup file. Please check formatting.', 'error');
+      }
+    }
+
+    function importBackupFromText() {
+      const raw = document.getElementById('import-json-textarea').value.trim();
+      if (!raw) {
+        showToast('Paste JSON text or choose a .json file first.', 'error');
+        return;
+      }
+      applyImportedData(raw);
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        if (typeof e.target?.result === 'string') {
+          applyImportedData(e.target.result);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Custom Confirmation Modal
+     */
+    let pendingConfirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-action-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    /**
+     * Offline Service Worker Registration (Physical sw.js)
+     */
+    function registerOfflineServiceWorker() {
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('SW registration failed:', err);
+        });
+      }
+    }
+
+    /**
+     * Initialize App on Load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderTrainView();
+      syncRestTimerFromTimestamp(false);
+      registerOfflineServiceWorker();
+    });
+  </script>
+</body>
+</html>
